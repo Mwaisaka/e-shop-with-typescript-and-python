@@ -1,63 +1,221 @@
 import { Link } from "react-router-dom";
-import { PlusCircle, List, LayoutList, LayoutDashboard } from "lucide-react";
+// import { PlusCircle, List, LayoutList, LayoutDashboard } from "lucide-react";
+import {
+  LayoutDashboard,
+  Tags,
+  Package,
+  ShoppingBag,
+  Users,
+  ChevronRight,
+  Store,
+  PanelLeftClose,
+  PanelLeftOpen,
+  LogOut,
+} from "lucide-react";
 
 interface SidebarProps {
-    sidebarOpen: boolean;
-    activeMenu: string;
-    setSidebarOpen: React.Dispatch<React.SetStateAction<boolean>>;
-    setActiveMenu: React.Dispatch<React.SetStateAction<string>>;
-    onLogout?: () => void;
+  sidebarOpen: boolean;
+  activeMenu: string;
+  setSidebarOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  setActiveMenu: React.Dispatch<React.SetStateAction<string>>;
+  onLogout?: () => void;
 }
 
-export default function AdminSideBar(
-    {
-        sidebarOpen,
-        activeMenu,
-        setSidebarOpen,
-        setActiveMenu,
-        onLogout,
-    }: SidebarProps
-) {
-    return (
-        <aside className="w-25 bg-gray-200 text-white transition-all duration-300 flex flex-col rounded-lg m-2 dark:bg-gray-800">
-            <nav className="flex-1 px-2 space-y-2 text-black  dark:text-white">
-                <button
-                    onClick={() => setActiveMenu("Business Analytics")}
-                    className={`flex items-center gap-2 p-1 rounded w-full mt-3 text-left ${activeMenu === "Business Analytics" ? "bg-blue-400" : "hover:bg-blue-700"
-                        }`}
-                >
-                    {sidebarOpen && <span>Overview</span>}
-                </button>
-                <button
-                    onClick={() => setActiveMenu("category management")}
-                    className={`flex items-center gap-2 p-1 rounded w-full mt-3 text-left ${activeMenu === "category management" ? "bg-blue-400" : "hover:bg-blue-700"
-                        }`}
-                >
-                    {sidebarOpen && <span>Categories</span>}
-                </button>
-                <button
-                    onClick={() => setActiveMenu("product management")}
-                    className={`flex items-center gap-2 p-1 rounded w-full mt-3 text-left ${activeMenu === "product management" ? "bg-blue-400" : "hover:bg-blue-700"
-                        }`}
-                >
-                    {sidebarOpen && <span>Products</span>}
-                </button>
-                <button
-                    onClick={() => setActiveMenu("order management")}
-                    className={`flex items-center gap-2 p-1 rounded w-full mt-3 text-left ${activeMenu === "order management" ? "bg-blue-400" : "hover:bg-blue-700"
-                        }`}
-                >
-                    {sidebarOpen && <span>Orders</span>}
-                </button>
-                 <button
-                    onClick={() => setActiveMenu("user management")}
-                    className={`flex items-center gap-2 p-1 rounded w-full mt-3 text-left ${activeMenu === "user management" ? "bg-blue-400" : "hover:bg-blue-700"
-                        }`}
-                >
-                    {sidebarOpen && <span>Users</span>}
-                </button>
-            </nav>
+const menuItems = [
+  {
+    name: "Business Analytics",
+    label: "Overview",
+    icon: LayoutDashboard,
+  },
+  {
+    name: "category management",
+    label: "Categories",
+    icon: Tags,
+  },
+  {
+    name: "product management",
+    label: "Products",
+    icon: Package,
+  },
+  {
+    name: "order management",
+    label: "Orders",
+    icon: ShoppingBag,
+  },
+  {
+    name: "user management",
+    label: "Users",
+    icon: Users,
+  },
+];
 
-        </aside>
-    )
+export default function AdminSideBar({
+  sidebarOpen,
+  activeMenu,
+  setSidebarOpen,
+  setActiveMenu,
+  onLogout,
+}: SidebarProps) {
+  return (
+    <aside
+      className={`
+                relative flex flex-col shrink-0
+                min-h-[calc(100vh-16px)]
+                m-2 rounded-2xl
+                bg-white dark:bg-gray-900
+                border border-gray-200 dark:border-gray-800
+                shadow-xl shadow-gray-200/50 dark:shadow-black/20
+                transition-all duration-300 ease-in-out
+                ${sidebarOpen ? "w-64" : "w-20"}
+            `}
+    >
+      {/* Logo Section */}
+      <div className="flex items-center justify-between px-5 py-6">
+        {sidebarOpen && (
+          <div className="flex items-center gap-3">
+            <div
+              className="
+                            flex items-center justify-center
+                            w-10 h-10 rounded-xl
+                            bg-gradient-to-br from-blue-500 to-indigo-600
+                            text-white shadow-lg shadow-blue-500/30
+                        "
+            >
+              <Store size={22} />
+            </div>
+
+            <div>
+              <h2 className="font-bold text-gray-900 dark:text-white">
+                Admin Panel
+              </h2>
+
+              <p className="text-xs text-gray-500 dark:text-gray-400">
+                Management
+              </p>
+            </div>
+          </div>
+        )}
+
+        {!sidebarOpen && (
+          <div
+            className="
+                        mx-auto flex items-center justify-center
+                        w-10 h-10 rounded-xl
+                        bg-gradient-to-br from-blue-500 to-indigo-600
+                        text-white
+                    "
+          >
+            <Store size={22} />
+          </div>
+        )}
+      </div>
+      {/* Navigation Heading */}
+      {sidebarOpen && (
+        <p
+          className="
+                    px-5 mb-3 mt-2
+                    text-[10px] font-bold uppercase tracking-[2px]
+                    text-gray-400 dark:text-gray-500
+                "
+        >
+          Main Menu
+        </p>
+      )}
+      {/* Navigation Items */}
+      <nav className="flex-1 px-3 space-y-2">
+        {menuItems.map((item) => {
+          const Icon = item.icon;
+          const isActive = activeMenu === item.name;
+
+          return (
+            <button
+              key={item.name}
+              onClick={() => setActiveMenu(item.name)}
+              title={!sidebarOpen ? item.label : undefined}
+              className={`
+                                group relative flex items-center
+                                w-full rounded-xl px-3 py-3
+                                transition-all duration-200
+                                ${sidebarOpen ? "gap-3" : "justify-center"}
+                                ${
+                                  isActive
+                                    ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/20"
+                                    : "text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-blue-600 dark:hover:text-blue-400"
+                                }
+                            `}
+            >
+              <Icon
+                size={20}
+                strokeWidth={isActive ? 2.5 : 2}
+                className="shrink-0"
+              />
+
+              {sidebarOpen && (
+                <>
+                  <span className="text-sm font-medium flex-1 text-left">
+                    {item.label}
+                  </span>
+
+                  {isActive && <ChevronRight size={16} />}
+                </>
+              )}
+            </button>
+          );
+        })}
+      </nav>
+
+      {/* Bottom Section */}
+      <div
+        className="
+                mx-3 mb-4 pt-4
+                border-t border-gray-200 dark:border-gray-800
+                space-y-2
+            "
+      >
+        {/* Collapse Button */}
+        <button
+          onClick={() => setSidebarOpen(!sidebarOpen)}
+          className="
+                        flex items-center justify-center gap-3
+                        w-full px-3 py-3 rounded-xl
+                        text-gray-500 dark:text-gray-400
+                        hover:bg-gray-100 dark:hover:bg-gray-800
+                        transition-all duration-200
+                    "
+          title={sidebarOpen ? "Collapse sidebar" : "Expand sidebar"}
+        >
+          {sidebarOpen ? (
+            <>
+              <PanelLeftClose size={20} />
+              <span className="text-sm font-medium flex-1 text-left">
+                Collapse Sidebar
+              </span>
+            </>
+          ) : (
+            <PanelLeftOpen size={20} />
+          )}
+        </button>
+
+        {/* Logout Button */}
+        {onLogout && (
+          <button
+            onClick={onLogout}
+            title={!sidebarOpen ? "Logout" : undefined}
+            className={`
+                            flex items-center w-full px-3 py-3
+                            rounded-xl gap-3
+                            text-red-500 hover:bg-red-50
+                            dark:hover:bg-red-500/10
+                            transition-all duration-200
+                            ${!sidebarOpen && "justify-center"}
+                        `}
+          >
+            <LogOut size={20} />
+
+            {sidebarOpen && <span className="text-sm font-medium">Logout</span>}
+          </button>
+        )}
+      </div>
+    </aside>
+  );
 }
