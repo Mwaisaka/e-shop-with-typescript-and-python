@@ -27,6 +27,7 @@ import {
     YAxis,
 } from "recharts";
 import api from "../../api/axios";
+import { fetchAdminAnalytics } from "../../api/orders";
 
 type Period = "7d" | "30d" | "90d" | "12m";
 
@@ -268,10 +269,7 @@ export default function AdminAnalytics() {
             setLoading(true);
             setError("");
 
-            const response = await api.get<AnalyticsData>(
-                "/admin/orders/advanced-analytics/",
-                { params: { period } }
-            );
+            const response = await fetchAdminAnalytics(period);
 
             setData({ ...emptyData, ...response.data });
         } catch (err: any) {

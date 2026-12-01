@@ -48,8 +48,8 @@ function HomeProductsPage() {
 
   return (
     <div
-      className="scroll-mt-24 min-h-screen
-    bg-white dark:bg-gray-950
+      className="scroll-mt-24 min-h-auto
+   
     text-gray-900 dark:text-white
     transition-colors duration-200 ease-in-out rounded-lg"
     >
@@ -59,12 +59,12 @@ function HomeProductsPage() {
             key={category.slug}
             className="
                         p-4 mt-6 rounded-xl shadow-xl
-                        bg-gray-100 dark:bg-gray-800
+                        bg-gray-100 dark:bg-gray-700
                         transition-colors duration-200 ease-in-out
                         "
           >
             <div
-              className="flex items-center justify-between mb-4 p-2 px-4 bg-blue-100 rounded-xl shadow-xl dark:bg-gray-700
+              className="flex items-center justify-between mb-4 p-2 px-4 bg-blue-100 rounded-xl shadow-xl dark:bg-gray-900
                              transition-colors duration-200 ease-in-out"
             >
               <h2 className="text-xl font-semibold text-gray-900 dark:text-white transition-colors duration-200">

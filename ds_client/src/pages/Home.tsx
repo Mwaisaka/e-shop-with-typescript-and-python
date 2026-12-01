@@ -52,7 +52,7 @@ export default function Home() {
   return (
     <div
       className="scroll-mt-24 min-h-screen
-    bg-white dark:bg-gray-950
+   
     text-gray-900 dark:text-white
     transition-colors duration-200 ease-in-out rounded-xl"
     >

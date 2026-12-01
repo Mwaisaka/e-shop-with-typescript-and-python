@@ -414,7 +414,7 @@ export default function ProductManagement() {
                         onClick={loadProducts}
                         className="flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-3 hover:bg-gray-50"
                     >
-                        <RefreshCw size={17} />
+                        <RefreshCw size={17} className={loading ? "animate-spin" : ""}/>
                         Refresh
                     </button>
                 </div>
