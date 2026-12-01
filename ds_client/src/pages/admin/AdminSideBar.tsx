@@ -139,8 +139,8 @@ export default function AdminSideBar({
                                 ${sidebarOpen ? "gap-3" : "justify-center"}
                                 ${
                                   isActive
-                                    ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/20"
-                                    : "text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-blue-600 dark:hover:text-blue-400"
+                                    ? "bg-gradient-to-r from-blue-300 to-indigo-400 text-white shadow-md shadow-blue-500/20"
+                                    : "text-gray-800 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-blue-600 dark:hover:text-blue-400"
                                 }
                             `}
             >

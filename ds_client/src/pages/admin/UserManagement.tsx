@@ -430,7 +430,7 @@ export default function UserManagement() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="rounded-lg bg-blue-600 px-6 py-3 font-semibold transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="rounded-lg bg-blue-500 px-6 py-3 text-white font-semibold transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {saving
                     ? "Saving..."
@@ -443,7 +443,7 @@ export default function UserManagement() {
                     type="button"
                     onClick={resetFrom}
                     disabled={saving}
-                    className="rounded-lg bg-gray-200 px-6 py-3 font-semibold  transition hover:bg-gray-300"
+                    className="rounded-lg text-white bg-gray-400 dark:bg-gray-700 px-6 py-3 font-semibold  transition hover:bg-gray-500 dark:hover:bg-gray-500"
                   >
                     Cancel
                   </button>
