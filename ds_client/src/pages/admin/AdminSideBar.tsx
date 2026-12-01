@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-// import { PlusCircle, List, LayoutList, LayoutDashboard } from "lucide-react";
+import { useState, useEffect } from "react";
 import {
   LayoutDashboard,
   Tags,
@@ -14,9 +14,9 @@ import {
 } from "lucide-react";
 
 interface SidebarProps {
-  sidebarOpen: boolean;
+  //   sidebarOpen: boolean;
   activeMenu: string;
-  setSidebarOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  //   setSidebarOpen: React.Dispatch<React.SetStateAction<boolean>>;
   setActiveMenu: React.Dispatch<React.SetStateAction<string>>;
   onLogout?: () => void;
 }
@@ -50,17 +50,36 @@ const menuItems = [
 ];
 
 export default function AdminSideBar({
-  sidebarOpen,
+  //   sidebarOpen,
   activeMenu,
-  setSidebarOpen,
+  //   setSidebarOpen,
   setActiveMenu,
   onLogout,
 }: SidebarProps) {
+  // Automatically initialize based on viewport width
+  const [sidebarOpen, setSidebarOpen] = useState(
+    () => window.matchMedia("(min-width: 1024px)").matches,
+  );
+
+  // Automatically adjust sidebar when viewport changes
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(min-width: 1024px)");
+
+    const handleViewportChange = (event: MediaQueryListEvent) => {
+      setSidebarOpen(event.matches);
+    };
+
+    mediaQuery.addEventListener("change", handleViewportChange);
+
+    return () => {
+      mediaQuery.removeEventListener("change", handleViewportChange);
+    };
+  }, []);
   return (
     <aside
       className={`
                 relative flex flex-col shrink-0
-                min-h-[calc(100vh-16px)]
+                min-h-auto
                 m-2 rounded-2xl
                 bg-white dark:bg-gray-900
                 border border-gray-200 dark:border-gray-800
