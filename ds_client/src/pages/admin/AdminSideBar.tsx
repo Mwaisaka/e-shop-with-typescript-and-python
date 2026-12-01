@@ -66,7 +66,7 @@ export default function AdminSideBar({
                 border border-gray-200 dark:border-gray-800
                 shadow-xl shadow-gray-200/50 dark:shadow-black/20
                 transition-all duration-300 ease-in-out
-                ${sidebarOpen ? "w-64" : "w-20"}
+                ${sidebarOpen ? "w-60" : "w-20"}
             `}
     >
       {/* Logo Section */}
