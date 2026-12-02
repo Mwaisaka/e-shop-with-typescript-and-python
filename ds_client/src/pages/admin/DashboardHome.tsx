@@ -6,14 +6,10 @@ import { useState } from "react";
 export default function DashboardHome() {
   const { user, logout } = useAuth();
   const [activeMenu, setActiveMenu] = useState("Business Analytics");
-  const [sidebarOpen, setSidebarOpen] = useState(true);
-
   return (
     <div className="flex h-auto bg-gray-100 rounded-lg">
       <AdminSideBar
-        sidebarOpen={sidebarOpen}
         activeMenu={activeMenu}
-        setSidebarOpen={setSidebarOpen}
         setActiveMenu={setActiveMenu}
         onLogout={logout}
       />

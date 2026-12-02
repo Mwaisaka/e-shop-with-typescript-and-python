@@ -4,30 +4,60 @@ import { AuthProvider } from "./context/AuthContext";
 import { CartProvider } from "./context/CartContext";
 import Navbar from "./components/layout/Navbar";
 import Footer from "./components/layout/Footer";
-import FiltersSidebar from "./components/filters/FiltersSidebar";
-import {Toaster} from "react-hot-toast";
-import Header from "./components/layout/Header";
+import { Toaster } from "react-hot-toast";
 import ScrollToTop from "./components/common/ScrollToTop";
 
 export default function App() {
-
   return (
     <BrowserRouter>
       <AuthProvider>
         <CartProvider>
-          <div className="min-h-screen bg-gray-200 dark:bg-gray-800 dark:text-white transition-colors">
+          <div
+            className="
+            min-h-screen w-full
+            flex flex-col
+            bg-gray-200 dark:bg-gray-800
+            text-gray-900 dark:text-white
+            transition-colors duration-300
+          "
+          >
+            {/* Navigation */}
             <Navbar />
 
-            {/* Toast container */}
-            <Toaster position="top-right" reverseOrder={false} />
-            
-            <div className="flex flex-col md:flex-row max-w-7xl mx-auto px-4">
-              {/* <FiltersSidebar/> */}
-              <main className="flex-1 px-4 py-6">
-                <ScrollToTop />
+            {/* Toast Notifications */}
+            <Toaster
+              position="top-right"
+              reverseOrder={false}
+              toastOptions={{
+                duration: 3000,
+                style: {
+                  maxWidth: "calc(100vw - 32px)",
+                },
+              }}
+            />
+
+            {/* Main Content */}
+            <div
+              className="
+              w-full flex-1
+              max-w-7xl mx-auto
+              px-3 sm:px-4 md:px-6 lg:px-8
+              py-4 sm:py-5 md:py-6
+            "
+            >
+              <ScrollToTop />
+
+              <main
+                className="
+                w-full min-w-0
+                overflow-x-hidden
+              "
+              >
                 <AppRoutes />
               </main>
             </div>
+
+            {/* Footer */}
             <Footer />
           </div>
         </CartProvider>

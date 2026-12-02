@@ -14,9 +14,7 @@ import {
 } from "lucide-react";
 
 interface SidebarProps {
-  //   sidebarOpen: boolean;
   activeMenu: string;
-  //   setSidebarOpen: React.Dispatch<React.SetStateAction<boolean>>;
   setActiveMenu: React.Dispatch<React.SetStateAction<string>>;
   onLogout?: () => void;
 }
@@ -50,9 +48,7 @@ const menuItems = [
 ];
 
 export default function AdminSideBar({
-  //   sidebarOpen,
   activeMenu,
-  //   setSidebarOpen,
   setActiveMenu,
   onLogout,
 }: SidebarProps) {
