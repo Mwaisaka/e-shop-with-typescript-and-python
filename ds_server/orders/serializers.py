@@ -128,6 +128,7 @@ class OrderPaymentSerializer(serializers.ModelSerializer):
             "created_at",
         ]
 
+
 class AdminOrderItemSerializer(serializers.ModelSerializer):
     product_name = serializers.CharField(source="product.name", read_only=True)
     product_image = serializers.SerializerMethodField()
@@ -158,6 +159,7 @@ class AdminOrderItemSerializer(serializers.ModelSerializer):
     def get_subtotal(self, obj):
         return obj.get_total()
 
+
 class AdminOrderPaymentSerializer(serializers.ModelSerializer):
 
     class Meta:
@@ -171,6 +173,7 @@ class AdminOrderPaymentSerializer(serializers.ModelSerializer):
             "paid_at",
             "created_at",
         ]
+
 
 class AdminOrderSerializer(serializers.ModelSerializer):
     items = AdminOrderItemSerializer(many=True, read_only=True)
@@ -198,6 +201,7 @@ class AdminOrderSerializer(serializers.ModelSerializer):
 
     def get_customer_name(self, obj):
         return obj.user.get_full_name() or obj.user.username
+
 
 class AdminOrderUpdateSerializer(serializers.ModelSerializer):
 
@@ -236,5 +240,47 @@ class AdminOrderUpdateSerializer(serializers.ModelSerializer):
                     )
                 }
             )
-        
+
         return attrs
+
+
+class AdminPaymentSerializer(serializers.ModelSerializer):
+    order_number = serializers.CharField(source="order.order_number", read_only=True)
+
+    customer_name = serializers.SerializerMethodField()
+    customer_email = serializers.EmailField(source="order.user.email", read_only=True)
+
+    verified_by_name = serializers.SerializerMethodField()
+
+    class Meta:
+        model = OrderPayment
+        fields = [
+            "id",
+            "order",
+            "order_number",
+            "customer_name",
+            "customer_email",
+            "payment_method",
+            "amount",
+            "transaction_id",
+            "payment_status",
+            "paid_at",
+            "created_at",
+            "verified_by",
+            "verified_by_name",
+            "verified_at",
+        ]
+        read_only_fields = fields
+
+    def get_customer_name(self, obj):
+        user = obj.order.user
+
+        full_name = user.get_full_name()
+
+        return full_name or user.username
+
+    def get_verified_by_name(self, obj):
+        if obj.verified_by:
+            return obj.verified_by.get_full_name() or obj.verified_by.username
+
+        return None

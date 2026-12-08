@@ -11,6 +11,7 @@ from .serializers import (
     OrderCreateSerializer,
     AdminOrderSerializer,
     AdminOrderUpdateSerializer,
+    AdminPaymentSerializer,
 )
 from datetime import timedelta
 from decimal import Decimal
@@ -42,7 +43,7 @@ User = get_user_model()
 
 # Create Order Serializer (Checkout)
 @api_view(["POST"])
-# @permission_classes([IsAuthenticated])
+@permission_classes([IsAuthenticated])
 def create_order(request):
     serializer = OrderCreateSerializer(data=request.data, context={"request": request})
 
@@ -96,8 +97,10 @@ def cancel_order(request, order_id):
 @permission_classes([IsAuthenticated])
 def initiate_payment(request):
     order_id = request.data.get("order")
+
     try:
         order = Order.objects.get(id=order_id, user=request.user)
+
     except Order.DoesNotExist:
         return Response({"detail": "Order not found"}, status=404)
 
@@ -114,7 +117,9 @@ def initiate_payment(request):
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
 def list_payments(request):
-    payments = OrderPayment.objects.filter(order__user=request.user)
+    payments = OrderPayment.objects.filter(order__user=request.user).select_related(
+        "order"
+    )
     serializer = OrderPaymentSerializer(payments, many=True)
     return Response(serializer.data, status=200)
 
@@ -741,3 +746,13 @@ def advanced_analytics(request):
         ),
     }
     return Response(response_data)
+
+
+# Admin payment views
+
+
+class AdminPaymentPagination(PageNumberPagination):
+    page_size = 10
+    page_size_query_param = "page_size"
+    max_page_size = 100
+

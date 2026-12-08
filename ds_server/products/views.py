@@ -11,8 +11,8 @@ from rest_framework.decorators import parser_classes
 
 
 # View product list or create a product
-@permission_classes([AllowAny])
 @api_view(["GET", "POST"])
+@permission_classes([AllowAny])
 @parser_classes([MultiPartParser, FormParser])
 def product_list_create(request):
     if request.method == "GET":
@@ -26,7 +26,7 @@ def product_list_create(request):
 
         products = (
             Product.objects.select_related("category")
-            .annotate(avg_rating=Avg("reviews__rating"), review_count=Count("reviews"))
+            .annotate(avg_rating=Avg("reviews__rating"))
             .order_by("-id")
         )
 
