@@ -83,7 +83,7 @@ def product_detail(request, product_id):
         # product = Product.objects.get(id=product_id)
         product = (
             Product.objects.select_related("category")
-            .annotate(avg_rating=Avg("reviews__rating"), review_count=Count("reviews"))
+            .annotate(avg_rating=Avg("reviews__rating"))
             .get(id=product_id)
         )
     except Product.DoesNotExist:
@@ -150,6 +150,6 @@ def grouped_products(request):
         )
 
         data.append(
-            {"name": category.name, "slug": category.slug, "products": serializer.data}
+            {"id":category.id, "name": category.name, "slug": category.slug, "products": serializer.data}
         )
     return Response(data)

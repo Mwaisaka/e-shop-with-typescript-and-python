@@ -2,7 +2,9 @@ export interface Product {
   id: number;
   name: string;
   description?: string;
+
   category: string;
+  
   price: number | string;
   formatted_price?: string;
   discount_percentage: number | string;

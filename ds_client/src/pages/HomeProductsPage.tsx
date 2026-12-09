@@ -1,391 +1,531 @@
-// import { useState, useEffect, memo } from "react";
-// import { useLocation, Link } from "react-router-dom";
-// import ProductCard from "../components/products/ProductCard";
-// import { fetchGroupedProducts, searchProducts } from "../api/products";
-// import { useSearchQuery } from "../hooks/useSearchQuery";
-
-// function HomeProductsPage() {
-//   const { q, category, max_price, rating, page, setQuery } = useSearchQuery();
-//   // const [products, setProducts] = useState<any[]>([]);
-//   const [loading, setLoading] = useState(true);
-//   const [totalPages, setTotalPages] = useState(1);
-//   const location = useLocation();
-
-//   const [groupedProducts, setGroupedProducts] = useState<any[]>([]);
-
-//   const fetchData = async () => {
-//     setLoading(true);
-//     try {
-//       const res = await fetchGroupedProducts();
-//       setGroupedProducts(res.data);
-//     } catch (err) {
-//       console.error(err);
-//       alert("Failed to load products");
-//     } finally {
-//       setLoading(false);
-//     }
-//   };
-
-//   useEffect(() => {
-//     fetchData();
-//   }, []);
-
-//   useEffect(() => {
-//     if (!loading && location.hash) {
-//       setTimeout(() => {
-//         const element = document.querySelector(location.hash);
-
-//         if (element) {
-//           element.scrollIntoView({
-//             behavior: "smooth",
-//             block: "start",
-//           });
-//         }
-//       }, 100);
-//     }
-//   }, [location, loading]);
-//   if (loading) return <p>Loading...</p>;
-
-//   return (
-//     <div
-//       className="scroll-mt-24 min-h-auto
-   
-//     text-gray-900 dark:text-white
-//     transition-colors duration-200 ease-in-out rounded-lg"
-//     >
-//     <div id="products-section" className="scroll-mt-24">
-//         {groupedProducts.map((category) => (
-//           <div
-//             key={category.slug}
-//             className="
-//                         p-4 mt-6 rounded-xl shadow-xl
-//                         bg-gray-100 dark:bg-gray-700
-//                         transition-colors duration-200 ease-in-out
-//                         "
-//           >
-//             <div
-//               className="flex items-center justify-between mb-4 p-2 px-4 bg-blue-100 rounded-xl shadow-xl dark:bg-gray-900
-//                              transition-colors duration-200 ease-in-out"
-//             >
-//               <h2 className="text-xl font-semibold text-gray-900 dark:text-white transition-colors duration-200">
-//                 Best Buy | {category.name}
-//               </h2>
-
-//               <Link
-//                 to={`/products?category=${encodeURIComponent(category.name)}`}
-//                 className="px-4 py-2 rounded-full
-//                                             bg-white dark:bg-gray-800
-//                                             text-gray-900 dark:text-white
-//                                             border border-gray-300 dark:border-gray-600
-//                                             text-sm font-semibold
-//                                             hover:bg-gray-200 dark:hover:bg-gray-600
-//                                             transition-colors duration-200"
-//               >
-//                 View More →
-//               </Link>
-//             </div>
-
-//             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-//               {category.products.map((product: any) => (
-//                 <ProductCard key={product.id} product={product} />
-//               ))}
-//             </div>
-//           </div>
-//         ))}
-//       </div>
-//     </div>
-//   );
-// }
-// export default memo(HomeProductsPage);
-
-
-import { useState, useEffect, memo } from "react";
-import { useLocation, Link } from "react-router-dom";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import {
   ArrowRight,
-  ShoppingBag,
+  Flame,
   Sparkles,
+  Tag,
+  TrendingUp,
+  RefreshCw,
   PackageOpen,
 } from "lucide-react";
 
-import ProductCard from "../components/products/ProductCard";
 import { fetchGroupedProducts } from "../api/products";
+import ProductCard from "../components/products/ProductCard";
+import { Product } from "../types/product";
 
 interface ProductCategory {
   id?: number;
   name: string;
   slug: string;
-  products: any[];
+  products: Product[];
 }
 
-function HomeProductsPage() {
-  const [loading, setLoading] = useState(true);
-  const [groupedProducts, setGroupedProducts] = useState<ProductCategory[]>([]);
-  const [error, setError] = useState("");
+interface ProductSectionProps {
+  title: string;
+  subtitle: string;
+  icon: React.ReactNode;
+  products: Product[];
+  link?: string;
+  accent?: string;
+}
 
-  const location = useLocation();
+const MAX_PRODUCTS = 8;
 
-  // Fetch products grouped by category
-  useEffect(() => {
-    const fetchData = async () => {
-      setLoading(true);
-      setError("");
+// Reusable product section
+function ProductSection({
+  title,
+  subtitle,
+  icon,
+  products,
+  link = "/products",
+  accent = "indigo",
+}: ProductSectionProps) {
+  if (!products.length) return null;
 
-      try {
-        const res = await fetchGroupedProducts();
-        setGroupedProducts(res.data);
-      } catch (err) {
-        console.error("Failed to load products:", err);
-        setError("We couldn't load products. Please try again.");
-      } finally {
-        setLoading(false);
-      }
-    };
+  const accentStyles: Record<string, string> = {
+    indigo: "text-indigo-600 dark:text-indigo-400",
+    orange: "text-orange-500 dark:text-orange-400",
+    emerald: "text-emerald-600 dark:text-emerald-400",
+    rose: "text-rose-600 dark:text-rose-400",
+  };
 
-    fetchData();
-  }, []);
+  return (
+    <section className="mb-14 sm:mb-16">
 
-  // Scroll to the selected category or products section
-  useEffect(() => {
-    if (!loading && location.hash) {
-      const timeout = setTimeout(() => {
-        const element = document.getElementById(
-          decodeURIComponent(location.hash.slice(1))
-        );
+      {/* Section Header */}
+      <div className="flex items-end justify-between gap-4 mb-6">
 
-        element?.scrollIntoView({
-          behavior: "smooth",
-          block: "start",
-        });
-      }, 150);
+        <div>
+          <div className={`flex items-center gap-2 mb-2
+            ${accentStyles[accent] || accentStyles.indigo}`}>
 
-      return () => clearTimeout(timeout);
-    }
-  }, [location, loading]);
+            {icon}
 
-  // Loading skeleton
-  if (loading) {
-    return (
-      <div className="w-full space-y-8 animate-pulse">
-        <div className="rounded-2xl bg-gray-200 dark:bg-gray-700 p-6">
-          <div className="h-4 w-32 rounded bg-gray-300 dark:bg-gray-600 mb-4" />
-          <div className="h-8 w-64 max-w-full rounded bg-gray-300 dark:bg-gray-600 mb-3" />
-          <div className="h-4 w-48 max-w-full rounded bg-gray-300 dark:bg-gray-600" />
+            <span className="text-xs font-bold uppercase
+              tracking-[0.16em]">
+              {title}
+            </span>
+          </div>
+
+          <h2 className="text-2xl sm:text-3xl font-extrabold
+            text-gray-900 dark:text-white tracking-tight">
+            {subtitle}
+          </h2>
+
+          <p className="text-sm text-gray-500
+            dark:text-gray-400 mt-2">
+            Explore our carefully selected collection.
+          </p>
         </div>
 
-        {[1, 2].map((section) => (
-          <div
-            key={section}
-            className="rounded-2xl border border-gray-200 dark:border-gray-700 p-4"
-          >
-            <div className="h-7 w-48 rounded bg-gray-200 dark:bg-gray-700 mb-6" />
+        <Link
+          to={link}
+          className="flex items-center gap-2 text-sm
+            font-semibold text-indigo-600
+            dark:text-indigo-400 hover:gap-3
+            transition-all duration-300 whitespace-nowrap"
+        >
+          View All
+          <ArrowRight size={17} />
+        </Link>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+      </div>
+
+      {/* Product Grid */}
+      <div className="grid grid-cols-2 sm:grid-cols-2
+        md:grid-cols-3 lg:grid-cols-4 gap-3
+        sm:gap-5 lg:gap-6">
+
+        {products.slice(0, MAX_PRODUCTS).map((product) => (
+          <ProductCard
+            key={product.id}
+            product={product}
+          />
+        ))}
+
+      </div>
+
+    </section>
+  );
+}
+
+export default function HomeProductsPage() {
+
+  const [groupedProducts, setGroupedProducts] =
+    useState<ProductCategory[]>([]);
+
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  // Fetch products
+  const fetchData = useCallback(async () => {
+    setLoading(true);
+    setError("");
+
+    try {
+      const response = await fetchGroupedProducts();
+
+      setGroupedProducts(
+        Array.isArray(response.data) ? response.data : []
+      );
+
+    } catch (err) {
+      console.error("Failed to fetch grouped products:", err);
+
+      setError(
+        "We couldn't load our products. Please try again."
+      );
+
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
+
+  // Flatten products from all categories and remove duplicates
+  const allProducts = useMemo(() => {
+
+    const products = groupedProducts.flatMap(
+      (category) => category.products || []
+    );
+
+    return Array.from(
+      new Map(products.map((product) => [
+        product.id,
+        product,
+      ])).values()
+    );
+
+  }, [groupedProducts]);
+
+  // Featured products: highest rated
+  const featuredProducts = useMemo(() => {
+
+    return [...allProducts]
+      .sort((a, b) => {
+        const ratingDifference =
+          Number(b.avg_rating || 0) -
+          Number(a.avg_rating || 0);
+
+        if (ratingDifference !== 0) {
+          return ratingDifference;
+        }
+
+        return (
+          Number(b.review_count || 0) -
+          Number(a.review_count || 0)
+        );
+      })
+      .slice(0, MAX_PRODUCTS);
+
+  }, [allProducts]);
+
+  // Trending products: most reviewed
+  const trendingProducts = useMemo(() => {
+
+    return [...allProducts]
+      .sort((a, b) => {
+
+        const reviewDifference =
+          Number(b.review_count || 0) -
+          Number(a.review_count || 0);
+
+        if (reviewDifference !== 0) {
+          return reviewDifference;
+        }
+
+        return (
+          Number(b.avg_rating || 0) -
+          Number(a.avg_rating || 0)
+        );
+      })
+      .slice(0, MAX_PRODUCTS);
+
+  }, [allProducts]);
+
+  // New arrivals: preserve the API's returned ordering
+  const newArrivals = useMemo(() => {
+
+    return allProducts.slice(0, MAX_PRODUCTS);
+
+  }, [allProducts]);
+
+  // Products with active discounts
+  const specialOffers = useMemo(() => {
+
+    return allProducts
+      .filter((product) => {
+
+        const originalPrice = Number(product.price);
+        const discountedPrice =
+          Number(product.discounted_price);
+
+        return (
+          product.is_discount_active === true &&
+          product.discounted_price != null &&
+          discountedPrice > 0 &&
+          discountedPrice < originalPrice
+        );
+      })
+      .sort((a, b) => {
+
+        return (
+          Number(b.discount_percentage || 0) -
+          Number(a.discount_percentage || 0)
+        );
+
+      })
+      .slice(0, MAX_PRODUCTS);
+
+  }, [allProducts]);
+
+  // Loading State
+  if (loading) {
+    return (
+      <div className="space-y-12 py-6">
+
+        {[1, 2, 3].map((section) => (
+          <div key={section}>
+
+            <div className="h-8 w-52 rounded-lg
+              bg-gray-200 dark:bg-gray-800
+              animate-pulse mb-6" />
+
+            <div className="grid grid-cols-2
+              sm:grid-cols-3 lg:grid-cols-4 gap-4">
+
               {[1, 2, 3, 4].map((item) => (
-                <div
-                  key={item}
-                  className="space-y-3"
-                >
-                  <div className="aspect-[3/4] rounded-xl bg-gray-200 dark:bg-gray-700" />
-                  <div className="h-4 w-3/4 rounded bg-gray-200 dark:bg-gray-700" />
-                  <div className="h-4 w-1/2 rounded bg-gray-200 dark:bg-gray-700" />
+                <div key={item}
+                  className="rounded-2xl overflow-hidden
+                    bg-white dark:bg-gray-900
+                    border border-gray-100
+                    dark:border-gray-800">
+
+                  <div className="h-40 sm:h-56
+                    bg-gray-200 dark:bg-gray-800
+                    animate-pulse" />
+
+                  <div className="p-4 space-y-3">
+                    <div className="h-4 w-3/4 rounded
+                      bg-gray-200 dark:bg-gray-800
+                      animate-pulse" />
+
+                    <div className="h-4 w-1/2 rounded
+                      bg-gray-200 dark:bg-gray-800
+                      animate-pulse" />
+                  </div>
+
                 </div>
               ))}
+
             </div>
           </div>
         ))}
+
       </div>
     );
   }
 
-  // Error state
+  // Error State
   if (error) {
     return (
-      <div className="min-h-[300px] flex flex-col items-center justify-center text-center px-4">
-        <PackageOpen
-          size={48}
-          className="text-gray-400 dark:text-gray-500 mb-4"
-        />
+      <div className="py-16 text-center">
 
-        <h2 className="text-xl font-bold text-gray-800 dark:text-white">
+        <PackageOpen size={45}
+          className="mx-auto mb-4 text-gray-400" />
+
+        <h3 className="text-lg font-bold
+          text-gray-900 dark:text-white">
           Unable to load products
-        </h2>
+        </h3>
 
-        <p className="mt-2 text-gray-500 dark:text-gray-400">
+        <p className="text-sm text-gray-500
+          dark:text-gray-400 mt-2 mb-6">
           {error}
         </p>
 
         <button
-          onClick={() => window.location.reload()}
-          className="mt-5 px-6 py-2.5 rounded-xl bg-blue-600 text-white font-semibold hover:bg-blue-700 transition-colors"
+          onClick={fetchData}
+          className="inline-flex items-center gap-2
+            px-5 py-3 rounded-xl bg-indigo-600
+            text-white font-semibold text-sm
+            hover:bg-indigo-700 transition"
         >
+          <RefreshCw size={17} />
           Try Again
         </button>
+
       </div>
     );
   }
 
-  return (
-    <main
-      id="products-section"
-      className="w-full min-w-0 scroll-mt-28 text-gray-900 dark:text-white"
-    >
-      {/* Products introduction */}
-      <section className="relative mt-8 overflow-hidden rounded-2xl mb-8 sm:mb-10 p-6 sm:p-8 lg:p-10
-        bg-gradient-to-br from-blue-50 via-white to-indigo-100
-        dark:from-gray-800 dark:via-gray-800 dark:to-gray-900
-        border border-blue-100 dark:border-gray-700"
-      >
-        <div className="relative z-10 max-w-2xl">
-          <div className="inline-flex items-center gap-2 rounded-full px-3 py-1.5
-            bg-blue-100 dark:bg-blue-900/40
-            text-blue-700 dark:text-blue-300
-            text-xs sm:text-sm font-semibold mb-4"
-          >
-            <Sparkles size={15} />
-            Discover something special
+  // Empty State
+  if (!allProducts.length) {
+    return (
+      <div className="py-16 text-center">
+
+        <PackageOpen size={45}
+          className="mx-auto mb-4 text-gray-400" />
+
+        <h3 className="text-lg font-bold
+          text-gray-900 dark:text-white">
+          No Products Available
+        </h3>
+
+        <p className="text-sm text-gray-500
+          dark:text-gray-400 mt-2">
+          Check back soon for exciting new collections.
+        </p>
+
+      </div>
+    );
+  }
+
+  
+return (
+  <div className="w-full space-y-8 sm:space-y-10">
+
+    {/* Featured Products */}
+    <div className="relative overflow-hidden rounded-2xl
+      bg-gradient-to-br from-indigo-50 via-white to-blue-50
+      dark:from-indigo-950/40 dark:via-gray-900
+      dark:to-blue-950/30
+      border border-indigo-100 dark:border-indigo-900/40
+      p-4 sm:p-6 lg:p-7">
+
+      <ProductSection
+        title="Handpicked For You"
+        subtitle="Featured Products"
+        icon={<Sparkles size={18} />}
+        products={featuredProducts}
+        accent="indigo"
+      />
+    </div>
+
+    {/* Trending Products */}
+    <div className="relative overflow-hidden rounded-2xl
+      bg-gradient-to-br from-orange-50 via-white to-amber-50
+      dark:from-orange-950/30 dark:via-gray-900
+      dark:to-amber-950/30
+      border border-orange-100 dark:border-orange-900/40
+      p-4 sm:p-6 lg:p-7">
+
+      <ProductSection
+        title="Popular Right Now"
+        subtitle="Trending Products"
+        icon={<TrendingUp size={18} />}
+        products={trendingProducts}
+        accent="orange"
+      />
+    </div>
+
+    {/* New Arrivals */}
+    <div className="relative overflow-hidden rounded-2xl
+      bg-gradient-to-br from-emerald-50 via-white to-teal-50
+      dark:from-emerald-950/30 dark:via-gray-900
+      dark:to-teal-950/30
+      border border-emerald-100 dark:border-emerald-900/40
+      p-4 sm:p-6 lg:p-7">
+
+      <ProductSection
+        title="Fresh From Our Collection"
+        subtitle="New Arrivals"
+        icon={<Flame size={18} />}
+        products={newArrivals}
+        accent="emerald"
+      />
+    </div>
+
+    {/* Special Offers */}
+    {specialOffers.length > 0 && (
+      <div className="relative overflow-hidden rounded-2xl
+        bg-gradient-to-br from-rose-50 via-white to-orange-50
+        dark:from-rose-950/30 dark:via-gray-900
+        dark:to-orange-950/20
+        border border-rose-100 dark:border-rose-900/40
+        p-4 sm:p-6 lg:p-7">
+
+        <div className="flex items-center gap-3 mb-7">
+
+          <div className="p-2.5 rounded-xl
+            bg-rose-100 dark:bg-rose-950
+            text-rose-600 dark:text-rose-400">
+            <Tag size={21} />
           </div>
 
-          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight">
-            Explore Our Collection
-          </h1>
+          <div>
+            <p className="text-xs font-bold uppercase
+              tracking-widest text-rose-600
+              dark:text-rose-400">
+              Don't Miss Out
+            </p>
 
-          <p className="mt-3 text-sm sm:text-base leading-relaxed
-            text-gray-600 dark:text-gray-300"
-          >
-            Discover quality products, explore our latest collections
-            and find something you'll love.
-          </p>
-
-          <div className="flex items-center gap-2 mt-5 text-sm font-medium
-            text-gray-500 dark:text-gray-400"
-          >
-            <ShoppingBag size={17} />
-            <span>
-              {groupedProducts.reduce(
-                (total, category) => total + category.products.length,
-                0
-              )}{" "}
-              products available
-            </span>
+            <h2 className="text-2xl sm:text-3xl
+              font-extrabold text-gray-900 dark:text-white">
+              Special Offers
+            </h2>
           </div>
+
         </div>
 
-        <ShoppingBag
-          className="absolute -right-4 -bottom-3 text-blue-200/60 dark:text-gray-700/50"
-          size={170}
-          strokeWidth={1}
-        />
-      </section>
+        <div className="grid grid-cols-2 sm:grid-cols-2
+          md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
 
-      {/* Empty state */}
-      {groupedProducts.length === 0 && (
-        <div className="py-16 text-center rounded-2xl
-          bg-gray-50 dark:bg-gray-800
-          border border-gray-200 dark:border-gray-700"
-        >
-          <PackageOpen
-            size={45}
-            className="mx-auto text-gray-400 mb-4"
-          />
+          {specialOffers.map((product) => (
+            <ProductCard
+              key={product.id}
+              product={product}
+            />
+          ))}
 
-          <h2 className="text-xl font-bold">
-            No products available
-          </h2>
-
-          <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
-            Please check back later for new arrivals.
-          </p>
         </div>
-      )}
+      </div>
+    )}
 
-      {/* Products grouped by category */}
-      <div className="space-y-8 sm:space-y-10">
+    {/* Category Collections */}
+    <section className="relative overflow-hidden rounded-2xl
+      bg-gradient-to-br from-slate-50 via-indigo-50/50 to-white
+      dark:from-gray-900 dark:via-indigo-950/20
+      dark:to-gray-900
+      border border-gray-200 dark:border-gray-800
+      p-4 sm:p-6 lg:p-7">
+
+      <div className="mb-7">
+
+        <p className="text-xs font-bold uppercase
+          tracking-[0.16em] text-indigo-600
+          dark:text-indigo-400 mb-2">
+          Find Your Perfect Style
+        </p>
+
+        <h2 className="text-2xl sm:text-3xl
+          font-extrabold text-gray-900 dark:text-white">
+          Shop Our Collections
+        </h2>
+
+        <p className="text-sm text-gray-500
+          dark:text-gray-400 mt-2">
+          Explore all our available product categories.
+        </p>
+
+      </div>
+
+      <div className="grid grid-cols-2 sm:grid-cols-3
+        lg:grid-cols-4 gap-4">
+
         {groupedProducts.map((category) => (
-          <section
-            key={category.slug}
-            id={category.slug}
-            className="scroll-mt-28 overflow-hidden rounded-2xl
-              bg-white dark:bg-gray-800
+          <Link
+            key={category.id ?? category.slug}
+            to={`/products?category=${category.name ?? category.slug}`}
+            className="group flex items-center justify-between
+              gap-3 p-4 rounded-xl
               border border-gray-200 dark:border-gray-700
-              shadow-sm hover:shadow-md
-              transition-shadow duration-300"
+              bg-white/80 dark:bg-gray-800/70
+              hover:border-indigo-500
+              dark:hover:border-indigo-500
+              hover:shadow-lg hover:-translate-y-1
+              transition-all duration-300"
           >
-            {/* Category heading */}
-            <div className="flex flex-col sm:flex-row sm:items-center
-              justify-between gap-4 p-4 sm:p-5 lg:p-6
-              border-b border-gray-100 dark:border-gray-700"
-            >
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="flex-shrink-0 w-11 h-11 rounded-xl
-                  flex items-center justify-center
-                  bg-blue-100 dark:bg-blue-900/40
-                  text-blue-700 dark:text-blue-300"
-                >
-                  <ShoppingBag size={21} />
-                </div>
 
-                <div className="min-w-0">
-                  <p className="text-xs uppercase tracking-widest
-                    font-semibold text-blue-600 dark:text-blue-400"
-                  >
-                    Shop by category
-                  </p>
+            <div className="min-w-0">
 
-                  <h2 className="text-lg sm:text-xl font-bold truncate">
-                    {category.name}
-                  </h2>
+              <h3 className="font-bold text-sm sm:text-base
+                text-gray-800 dark:text-white truncate
+                group-hover:text-indigo-600
+                dark:group-hover:text-indigo-400
+                transition-colors">
+                {category.name}
+              </h3>
 
-                  <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mt-0.5">
-                    {category.products.length}{" "}
-                    {category.products.length === 1 ? "product" : "products"}
-                  </p>
-                </div>
-              </div>
+              <p className="text-xs text-gray-500
+                dark:text-gray-400 mt-1">
+                {category.products?.length || 0} Products
+              </p>
 
-              <Link
-                to={`/products?category=${encodeURIComponent(category.name)}`}
-                className="inline-flex items-center justify-center gap-2
-                  self-start sm:self-auto flex-shrink-0
-                  px-4 py-2.5 rounded-xl
-                  bg-gray-100 dark:bg-gray-700
-                  text-gray-800 dark:text-gray-100
-                  text-sm font-semibold
-                  hover:bg-blue-600 hover:text-white
-                  dark:hover:bg-blue-600
-                  transition-all duration-200"
-              >
-                View All
-                <ArrowRight size={16} />
-              </Link>
             </div>
 
-            {/* Product grid */}
-            {category.products.length > 0 ? (
-              <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3
-                xl:grid-cols-4 2xl:grid-cols-5
-                gap-3 sm:gap-4 lg:gap-5
-                p-3 sm:p-5 lg:p-6"
-              >
-                {category.products.map((product) => (
-                  <div
-                    key={product.id}
-                    className="min-w-0"
-                  >
-                    <ProductCard product={product} />
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <p className="py-10 text-center text-sm text-gray-500 dark:text-gray-400">
-                No products in this category yet.
-              </p>
-            )}
-          </section>
+            <ArrowRight
+              size={18}
+              className="flex-shrink-0 text-gray-400
+                group-hover:text-indigo-600
+                group-hover:translate-x-1
+                transition-all"
+            />
+
+          </Link>
         ))}
+
       </div>
-    </main>
-  );
+
+    </section>
+
+  </div>
+);
+
 }
 
-export default memo(HomeProductsPage);
+

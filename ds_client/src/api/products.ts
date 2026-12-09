@@ -11,7 +11,7 @@ export const searchProducts = (params: {
   max_price?: number;
   rating?: number;
   page?: Number;
-}) => api.get("/products/", { params });
+}) => api.get("/products/products-list-create/", { params });
 
 export const fetchRelatedProducts = (productId: number) =>
   api.get(`/products/${productId}/related/`);
