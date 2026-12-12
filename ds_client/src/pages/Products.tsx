@@ -131,12 +131,12 @@ export default function Products() {
   }
 
   return (
-    <main className="max-w-7xl mx-auto px-4 py-8">
+    <main className="max-w-7xl mx-auto px-4 py-8 m-3 bg-gray-300 dark:bg-gray-900 rounded-xl">
 
       {/* Header */}
       <div
         id="products-section"
-        className="flex flex-col sm:flex-row justify-between items-center gap-4 mb-8"
+        className="flex flex-col sm:flex-row justify-between items-center gap-4 mb-8 "
       >
         <div>
           <h1 className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white">
@@ -153,7 +153,7 @@ export default function Products() {
         </div>
 
         <Link
-          to="/#products-section"
+          to="/#products"
           className="px-5 py-2 rounded-xl bg-gray-100 dark:bg-gray-800 hover:bg-indigo-600 hover:text-white transition"
         >
           Back to Home ←
