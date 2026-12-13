@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
@@ -10,9 +10,10 @@ import {
   PackageOpen,
 } from "lucide-react";
 
-import { fetchGroupedProducts } from "../api/products";
+import { fetchHomepageSections, fetchGroupedProducts } from "../api/products";
 import ProductCard from "../components/products/ProductCard";
 import { Product } from "../types/product";
+import { HomepageSection } from "../types/homepage";
 
 interface ProductCategory {
   id?: number;
@@ -22,96 +23,231 @@ interface ProductCategory {
 }
 
 interface ProductSectionProps {
-  title: string;
-  subtitle: string;
-  icon: React.ReactNode;
-  products: Product[];
-  link?: string;
-  accent?: string;
+  section: HomepageSection;
 }
+
+const sectionIcons = {
+  featured: Sparkles,
+  trending: TrendingUp,
+  new_arrivals: Flame,
+  special_offers: Tag,
+};
+
+const sectionColors: Record<string, string> = {
+  featured: "text-indigo-600 dark:text-indigo-400",
+  trending: "text-orange-500 dark:text-orange-400",
+  new_arrivals: "text-emerald-600 dark:text-emerald-400",
+  special_offers: "text-rose-600 dark:text-rose-400",
+};
+
+const sectionBackgrounds: Record<string, string> = {
+  featured: `
+    bg-gradient-to-br
+    from-indigo-50 via-white to-violet-50
+    dark:from-indigo-950/40 dark:via-gray-900 dark:to-violet-950/30
+    border-indigo-100 dark:border-indigo-900/50
+  `,
+
+  trending: `
+    bg-gradient-to-br
+    from-orange-50 via-white to-amber-50
+    dark:from-orange-950/30 dark:via-gray-900 dark:to-amber-950/20
+    border-orange-100 dark:border-orange-900/50
+  `,
+
+  new_arrivals: `
+    bg-gradient-to-br
+    from-emerald-50 via-white to-teal-50
+    dark:from-emerald-950/30 dark:via-gray-900 dark:to-teal-950/20
+    border-emerald-100 dark:border-emerald-900/50
+  `,
+
+  special_offers: `
+    bg-gradient-to-br
+    from-rose-50 via-white to-pink-50
+    dark:from-rose-950/30 dark:via-gray-900 dark:to-pink-950/20
+    border-rose-100 dark:border-rose-900/50
+  `,
+};
 
 const MAX_PRODUCTS = 8;
 
 // Reusable product section
-function ProductSection({
-  title,
-  subtitle,
-  icon,
-  products,
-  link = "/products/",
-  accent = "indigo",
-}: ProductSectionProps) {
-  if (!products.length) return null;
+// function ProductSection({ section }: ProductSectionProps) {
+//   const Icon = sectionIcons[section.section_type] || Sparkles;
 
-  const accentStyles: Record<string, string> = {
-    indigo: "text-indigo-600 dark:text-indigo-400",
-    orange: "text-orange-500 dark:text-orange-400",
-    emerald: "text-emerald-600 dark:text-emerald-400",
-    rose: "text-rose-600 dark:text-rose-400",
-  };
+//   const color = sectionColors[section.section_type] || sectionColors.featured;
+
+//   const products = section.products.slice(0, section.max_products);
+
+//   if (!section.is_active || products.length === 0) {
+//     return null;
+//   }
+
+//   return (
+//     <section className="mb-14 sm:mb-16">
+//       {/* Section Header */}
+//       <div className="flex items-end justify-between gap-3 mb-6">
+//         <div>
+//           <div
+//             className={`flex items-center gap-2 mb-2
+//             ${color}`}
+//           >
+//             <Icon size={19} />
+
+//             <span
+//               className="text-xs font-bold uppercase
+//               tracking-[0.16em]"
+//             >
+//               {section.subtitle}
+//             </span>
+//           </div>
+
+//           <h2
+//             className="text-2xl sm:text-3xl font-extrabold
+//             text-gray-900 dark:text-white tracking-tight"
+//           >
+//             {section.title}
+//           </h2>
+
+//           <p
+//             className="text-sm text-gray-500
+//             dark:text-gray-400 mt-2"
+//           >
+//             Discover our carefully selected collection.
+//           </p>
+//         </div>
+
+//         <Link
+//           to={`/products?section=${section.section_type}`}
+//           className="flex items-center gap-2 text-sm
+//             font-semibold text-indigo-600 dark:text-white
+//             dark:text-indigo-400 hover:gap-3
+//             transition-all duration-300 whitespace-nowrap bg-gray-100 dark:bg-gray-800 p-2 rounded-lg"
+//         >
+//           View All
+//           <ArrowRight size={17} />
+//         </Link>
+//       </div>
+
+//       {/* Product Grid */}
+//       <div
+//         className="grid grid-cols-2 sm:grid-cols-2
+//         md:grid-cols-3 lg:grid-cols-4 gap-3
+//         sm:gap-5 lg:gap-6"
+//       >
+//         {products.map((product: Product) => (
+//           <ProductCard key={product.id} product={product} />
+//         ))}
+//       </div>
+//     </section>
+//   );
+// }
+
+function ProductSection({ section }: ProductSectionProps) {
+  const Icon = sectionIcons[section.section_type] || Sparkles;
+
+  const color = sectionColors[section.section_type] || sectionColors.featured;
+
+  const background =
+    sectionBackgrounds[section.section_type] || sectionBackgrounds.featured;
+
+  const products = section.products.slice(0, section.max_products);
+
+  if (!section.is_active || products.length === 0) {
+    return null;
+  }
 
   return (
-    <section className="mb-14 sm:mb-1">
-      {/* Section Header */}
-      <div className="flex items-end justify-between gap-4 mb-6">
-        <div>
-          <div
-            className={`flex items-center gap-2 mb-2
-            ${accentStyles[accent] || accentStyles.indigo}`}
-          >
-            {icon}
+    <section
+      className={`relative overflow-hidden rounded-3xl
+        border p-8 sm:p-6 lg:p-8 mb-10 sm:mb-8
+        shadow-sm transition-all duration-300
+        ${background}`}
+    >
+      {/* Decorative Background Elements */}
+      <div
+        className="absolute -top-20 -right-20
+          w-64 h-64 rounded-full
+          bg-white/40 dark:bg-white/[0.03]
+          blur-3xl pointer-events-none"
+      />
 
-            <span
-              className="text-xs font-bold uppercase
-              tracking-[0.16em]"
+      <div
+        className="absolute -bottom-24 -left-16
+          w-64 h-64 rounded-full
+          bg-white/50 dark:bg-white/[0.03]
+          blur-3xl pointer-events-none"
+      />
+
+      {/* Section Content */}
+      <div className="relative z-10">
+        {/* Section Header */}
+        <div className="flex items-end justify-between gap-3 mb-7">
+          <div>
+            <div className={`flex items-center gap-2 mb-2 ${color}`}>
+              <Icon size={20} />
+
+              <span
+                className="text-xs font-bold uppercase
+                  tracking-[0.16em]"
+              >
+                {section.subtitle}
+              </span>
+            </div>
+
+            <h2
+              className="text-2xl sm:text-3xl
+                font-extrabold text-gray-900
+                dark:text-white tracking-tight"
             >
-              {title}
-            </span>
+              {section.title}
+            </h2>
+
+            <p
+              className="text-sm text-gray-600
+                dark:text-gray-400 mt-2"
+            >
+              Explore our carefully selected collection.
+            </p>
           </div>
 
-          <h2
-            className="text-2xl sm:text-3xl font-extrabold
-            text-gray-900 dark:text-white tracking-tight"
+          <Link
+            to={`/products?section=${section.section_type}`}
+            className="flex items-center gap-2
+              text-sm font-semibold
+              text-gray-700 dark:text-white
+              hover:text-indigo-600 dark:hover:text-indigo-400
+              transition-all duration-300
+              whitespace-nowrap
+              bg-gray-100/70 dark:bg-gray-800/70
+              border border-white/80 dark:border-gray-700
+              px-3 py-2 rounded-xl
+              hover:shadow-md hover:gap-3  p-2 rounded-lg"
           >
-            {subtitle}
-          </h2>
-
-          <p
-            className="text-sm text-gray-500
-            dark:text-gray-400 mt-2"
-          >
-            Explore our carefully selected collection.
-          </p>
+            View All
+            <ArrowRight size={17} />
+          </Link>
         </div>
 
-        <Link
-          to={link}
-          className="flex items-center gap-2 text-sm
-            font-semibold text-indigo-600 dark:text-white
-            dark:text-indigo-400 hover:gap-3
-            transition-all duration-300 whitespace-nowrap bg-gray-100 dark:bg-gray-800 p-2 rounded-lg"
+        {/* Product Grid */}
+        <div
+          className="grid grid-cols-2
+            md:grid-cols-3 lg:grid-cols-4
+            gap-3 sm:gap-5 lg:gap-6"
         >
-          View All
-          <ArrowRight size={17} />
-        </Link>
-      </div>
-
-      {/* Product Grid */}
-      <div
-        className="grid grid-cols-2 sm:grid-cols-2
-        md:grid-cols-3 lg:grid-cols-4 gap-3
-        sm:gap-5 lg:gap-6"
-      >
-        {products.slice(0, MAX_PRODUCTS).map((product) => (
-          <ProductCard key={product.id} product={product} />
-        ))}
+          {products.map((product) => (
+            <ProductCard key={product.id} product={product} />
+          ))}
+        </div>
       </div>
     </section>
   );
 }
 
 export default function HomeProductsPage() {
-  const [groupedProducts, setGroupedProducts] = useState<ProductCategory[]>([]);
+  const [sections, setSections] = useState<HomepageSection[]>([]);
+  const [categories, setCategories] = useState<ProductCategory[]>([]);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -122,13 +258,20 @@ export default function HomeProductsPage() {
     setError("");
 
     try {
-      const response = await fetchGroupedProducts();
+      const [sectionsResponse, categoriesResponse] = await Promise.all([
+        fetchHomepageSections(),
+        fetchGroupedProducts(),
+      ]);
 
-      setGroupedProducts(Array.isArray(response.data) ? response.data : []);
+      setSections(sectionsResponse.data.results || []);
+
+      setCategories(
+        Array.isArray(categoriesResponse.data) ? categoriesResponse.data : [],
+      );
     } catch (err) {
-      console.error("Failed to fetch grouped products:", err);
+      console.error("Failed to load homepage data:", err);
 
-      setError("We couldn't load our products. Please try again.");
+      setError("Unable to load homepage collections. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -138,122 +281,40 @@ export default function HomeProductsPage() {
     fetchData();
   }, [fetchData]);
 
-  // Flatten products from all categories and remove duplicates
-  const allProducts = useMemo(() => {
-    const products = groupedProducts.flatMap(
-      (category) => category.products || [],
-    );
-
-    return Array.from(
-      new Map(products.map((product) => [product.id, product])).values(),
-    );
-  }, [groupedProducts]);
-
-  // Featured products: highest rated
-  const featuredProducts = useMemo(() => {
-    return [...allProducts]
-      .sort((a, b) => {
-        const ratingDifference =
-          Number(b.avg_rating || 0) - Number(a.avg_rating || 0);
-
-        if (ratingDifference !== 0) {
-          return ratingDifference;
-        }
-
-        return Number(b.review_count || 0) - Number(a.review_count || 0);
-      })
-      .slice(0, MAX_PRODUCTS);
-  }, [allProducts]);
-
-  // Trending products: most reviewed
-  const trendingProducts = useMemo(() => {
-    return [...allProducts]
-      .sort((a, b) => {
-        const reviewDifference =
-          Number(b.review_count || 0) - Number(a.review_count || 0);
-
-        if (reviewDifference !== 0) {
-          return reviewDifference;
-        }
-
-        return Number(b.avg_rating || 0) - Number(a.avg_rating || 0);
-      })
-      .slice(0, MAX_PRODUCTS);
-  }, [allProducts]);
-
-  // New arrivals: preserve the API's returned ordering
-  const newArrivals = useMemo(() => {
-    return allProducts.slice(0, MAX_PRODUCTS);
-  }, [allProducts]);
-
-  // Products with active discounts
-  const specialOffers = useMemo(() => {
-    return allProducts
-      .filter((product) => {
-        const originalPrice = Number(product.price);
-        const discountedPrice = Number(product.discounted_price);
-
-        return (
-          product.is_discount_active === true &&
-          product.discounted_price != null &&
-          discountedPrice > 0 &&
-          discountedPrice < originalPrice
-        );
-      })
-      .sort((a, b) => {
-        return (
-          Number(b.discount_percentage || 0) -
-          Number(a.discount_percentage || 0)
-        );
-      })
-      .slice(0, MAX_PRODUCTS);
-  }, [allProducts]);
-
   // Loading State
   if (loading) {
     return (
-      <div className="space-y-12 py-6">
-        {[1, 2, 3].map((section) => (
-          <div key={section}>
+      <div
+        className="grid grid-cols-2
+        sm:grid-cols-3 lg:grid-cols-4 gap-4 py-8"
+      >
+        {[1, 2, 3, 4].map((item) => (
+          <div key={item}>
             <div
-              className="h-8 w-52 rounded-lg
-              bg-gray-200 dark:bg-gray-800
-              animate-pulse mb-6"
+              className="rounded-2xl overflow-hidden
+              bg-white dark:bg-gray-900
+              border border-gray-100
+              dark:border-gray-800"
             />
 
             <div
-              className="grid grid-cols-2
-              sm:grid-cols-3 lg:grid-cols-4 gap-4"
+              className="h-44 sm:h-56
+              bg-gray-200 dark:bg-gray-800
+              animate-pulse"
             >
-              {[1, 2, 3, 4].map((item) => (
+              <div className="p-4 space-y-3">
                 <div
-                  key={item}
-                  className="rounded-2xl overflow-hidden
-                    bg-white dark:bg-gray-900
-                    border border-gray-100
-                    dark:border-gray-800"
-                >
-                  <div
-                    className="h-40 sm:h-56
-                    bg-gray-200 dark:bg-gray-800
-                    animate-pulse"
-                  />
+                  className="h-4 w-3/4 rounded
+                bg-gray-200 dark:bg-gray-800
+                animate-pulse"
+                />
 
-                  <div className="p-4 space-y-3">
-                    <div
-                      className="h-4 w-3/4 rounded
-                      bg-gray-200 dark:bg-gray-800
-                      animate-pulse"
-                    />
-
-                    <div
-                      className="h-4 w-1/2 rounded
-                      bg-gray-200 dark:bg-gray-800
-                      animate-pulse"
-                    />
-                  </div>
-                </div>
-              ))}
+                <div
+                  className="h-4 w-1/2 rounded
+                bg-gray-200 dark:bg-gray-800
+                animate-pulse"
+                />
+              </div>
             </div>
           </div>
         ))}
@@ -271,7 +332,7 @@ export default function HomeProductsPage() {
           className="text-lg font-bold
           text-gray-900 dark:text-white"
         >
-          Unable to load products
+          Something went wrong
         </h3>
 
         <p
@@ -296,7 +357,11 @@ export default function HomeProductsPage() {
   }
 
   // Empty State
-  if (!allProducts.length) {
+  const visibleSections = sections
+    .filter((section) => section.is_active)
+    .sort((a, b) => a.display_order - b.display_order);
+
+  if (!visibleSections.length) {
     return (
       <div className="py-16 text-center">
         <PackageOpen size={45} className="mx-auto mb-4 text-gray-400" />
@@ -305,202 +370,110 @@ export default function HomeProductsPage() {
           className="text-lg font-bold
           text-gray-900 dark:text-white"
         >
-          No Products Available
+          No Collections Available
         </h3>
 
         <p
           className="text-sm text-gray-500
           dark:text-gray-400 mt-2"
         >
-          Check back soon for exciting new collections.
+          Our collections will be available soon.
         </p>
       </div>
     );
   }
 
   return (
-    <div className="w-full space-y-8 sm:space-y-10">
-      {/* Featured Products */}
-      <div
-        className="relative overflow-hidden rounded-2xl
-      bg-gradient-to-br from-indigo-50 via-white to-blue-50
-      dark:from-indigo-950/40 dark:via-gray-900
-      dark:to-blue-950/30
-      border border-indigo-100 dark:border-indigo-900/40
-      p-4 sm:p-6 lg:p-7"
-      >
-        <ProductSection
-          title="Handpicked For You"
-          subtitle="Featured Products"
-          icon={<Sparkles size={18} />}
-          products={featuredProducts}
-          accent="indigo"
-        />
-      </div>
-
-      {/* Trending Products */}
-      <div
-        className="relative overflow-hidden rounded-2xl
-      bg-gradient-to-br from-orange-50 via-white to-amber-50
-      dark:from-orange-950/30 dark:via-gray-900
-      dark:to-amber-950/30
-      border border-orange-100 dark:border-orange-900/40
-      p-4 sm:p-6 lg:p-7"
-      >
-        <ProductSection
-          title="Popular Right Now"
-          subtitle="Trending Products"
-          icon={<TrendingUp size={18} />}
-          products={trendingProducts}
-          accent="orange"
-        />
-      </div>
-
-      {/* New Arrivals */}
-      <div
-        className="relative overflow-hidden rounded-2xl
-      bg-gradient-to-br from-emerald-50 via-white to-teal-50
-      dark:from-emerald-950/30 dark:via-gray-900
-      dark:to-teal-950/30
-      border border-emerald-100 dark:border-emerald-900/40
-      p-4 sm:p-6 lg:p-7"
-      >
-        <ProductSection
-          title="Fresh From Our Collection"
-          subtitle="New Arrivals"
-          icon={<Flame size={18} />}
-          products={newArrivals}
-          accent="emerald"
-        />
-      </div>
-
-      {/* Special Offers */}
-      {specialOffers.length > 0 && (
-        <div
-          className="relative overflow-hidden rounded-2xl
-        bg-gradient-to-br from-rose-50 via-white to-orange-50
-        dark:from-rose-950/30 dark:via-gray-900
-        dark:to-orange-950/20
-        border border-rose-100 dark:border-rose-900/40
-        p-4 sm:p-6 lg:p-7"
-        >
-          <div className="flex items-center gap-3 mb-7">
-            <div
-              className="p-2.5 rounded-xl
-            bg-rose-100 dark:bg-rose-950
-            text-rose-600 dark:text-rose-400"
-            >
-              <Tag size={21} />
-            </div>
-
-            <div>
-              <p
-                className="text-xs font-bold uppercase
-              tracking-widest text-rose-600
-              dark:text-rose-400"
-              >
-                Don't Miss Out
-              </p>
-
-              <h2
-                className="text-2xl sm:text-3xl
-              font-extrabold text-gray-900 dark:text-white"
-              >
-                Special Offers
-              </h2>
-            </div>
-          </div>
-
-          <div
-            className="grid grid-cols-2 sm:grid-cols-2
-          md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5"
-          >
-            {specialOffers.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
-        </div>
-      )}
+    <div className="w-full">
+      {visibleSections.map((section) => (
+        <ProductSection key={section.id} section={section} />
+      ))}
 
       {/* Category Collections */}
       <section
         className="relative overflow-hidden rounded-2xl
-      bg-gradient-to-br from-slate-50 via-indigo-50/50 to-white
-      dark:from-gray-900 dark:via-indigo-950/20
-      dark:to-gray-900
-      border border-gray-200 dark:border-gray-800
-      p-4 sm:p-6 lg:p-7"
+    bg-gradient-to-br from-slate-50 via-indigo-50/50 to-white
+    dark:from-gray-900 dark:via-indigo-950/20
+    dark:to-gray-900
+    border border-gray-200 dark:border-gray-800
+    p-4 sm:p-6 lg:p-7"
       >
         <div className="mb-7">
           <p
             className="text-xs font-bold uppercase
-          tracking-[0.16em] text-indigo-600
-          dark:text-indigo-400 mb-2"
+        tracking-[0.16em] text-indigo-600
+        dark:text-indigo-400 mb-2"
           >
             Find Your Perfect Style
           </p>
 
           <h2
             className="text-2xl sm:text-3xl
-          font-extrabold text-gray-900 dark:text-white"
+        font-extrabold text-gray-900 dark:text-white"
           >
             Shop Our Collections
           </h2>
 
           <p
             className="text-sm text-gray-500
-          dark:text-gray-400 mt-2"
+        dark:text-gray-400 mt-2"
           >
             Explore all our available product categories.
           </p>
         </div>
 
-        <div
-          className="grid grid-cols-2 sm:grid-cols-3
+        {categories.length > 0 ? (
+          <div
+            className="grid grid-cols-2 sm:grid-cols-3
         lg:grid-cols-4 gap-4"
-        >
-          {groupedProducts.map((category) => (
-            <Link
-              key={category.id ?? category.slug}
-              to={`/products?category=${category.name ?? category.slug}`}
-              className="group flex items-center justify-between
-              gap-3 p-4 rounded-xl
-              border border-gray-200 dark:border-gray-700
-              bg-white/80 dark:bg-gray-800/70
-              hover:border-indigo-500
-              dark:hover:border-indigo-500
-              hover:shadow-lg hover:-translate-y-1
-              transition-all duration-300"
-            >
-              <div className="min-w-0">
-                <h3
-                  className="font-bold text-sm sm:text-base
+          >
+            {categories.map((category) => (
+              <Link
+                key={category.id ?? category.slug}
+                to={`/products?category=${category.name ?? category.slug}`}
+                className="group flex items-center justify-between
+            gap-3 p-4 rounded-xl
+            border border-gray-200 dark:border-gray-700
+            bg-white/80 dark:bg-gray-800/70
+            hover:border-indigo-500
+            dark:hover:border-indigo-500
+            hover:shadow-lg hover:-translate-y-1
+            transition-all duration-300"
+              >
+                <div className="min-w-0">
+                  <h3
+                    className="font-bold text-sm sm:text-base
                 text-gray-800 dark:text-white truncate
                 group-hover:text-indigo-600
                 dark:group-hover:text-indigo-400
                 transition-colors"
-                >
-                  {category.name}
-                </h3>
+                  >
+                    {category.name}
+                  </h3>
 
-                <p
-                  className="text-xs text-gray-500
+                  <p
+                    className="text-xs text-gray-500
                 dark:text-gray-400 mt-1"
-                >
-                  {category.products?.length || 0} Products
-                </p>
-              </div>
+                  >
+                    {category.products?.length || 0} Products
+                  </p>
+                </div>
 
-              <ArrowRight
-                size={18}
-                className="flex-shrink-0 text-gray-400
-                group-hover:text-indigo-600
-                group-hover:translate-x-1
-                transition-all"
-              />
-            </Link>
-          ))}
-        </div>
+                <ArrowRight
+                  size={18}
+                  className="flex-shrink-0 text-gray-400
+              group-hover:text-indigo-600
+              group-hover:translate-x-1
+              transition-all"
+                />
+              </Link>
+            ))}
+          </div>
+        ) : (
+          <p className="text-sm text-gray-500 dark:text-gray-400">
+            No product categories available.
+          </p>
+        )}
       </section>
     </div>
   );

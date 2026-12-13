@@ -38,7 +38,7 @@ export default function Home() {
 
       <section id="products"
         className="scroll-mt-24 max-w-[1600px]
-        mx-auto px-4 sm:px-6 lg:px-8 pb-14">
+        mx-auto px-4 sm:px-6 lg:px-8 pb-8">
 
         <HomeProductsPage />
 

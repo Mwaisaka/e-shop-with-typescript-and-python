@@ -19,6 +19,9 @@ export const fetchRelatedProducts = (productId: number) =>
 export const fetchGroupedProducts = () => 
   api.get('/products/grouped-products/')
 
+export const fetchHomepageSections = () => 
+  api.get('/products/homepage-sections/')
+
 export const fetchProducts = (params?: Record<string, string | number>) =>
   api.get("/products/products-list-create/", { params });
 

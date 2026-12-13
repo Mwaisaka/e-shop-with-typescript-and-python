@@ -1,6 +1,6 @@
-from .models import Product
+from .models import Product, HomepageSection
 from categories.models import Category
-from .serializers import ProductSerializer
+from .serializers import ProductSerializer, HomepageSectionSerializer
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
 from django.db.models import Q, Avg, Count
@@ -150,6 +150,34 @@ def grouped_products(request):
         )
 
         data.append(
-            {"id":category.id, "name": category.name, "slug": category.slug, "products": serializer.data}
+            {
+                "id": category.id,
+                "name": category.name,
+                "slug": category.slug,
+                "products": serializer.data,
+            }
         )
     return Response(data)
+
+
+@api_view(["GET"])
+@permission_classes([AllowAny])
+def homepage_sections(request):
+    sections = (
+        HomepageSection.objects.filter(is_active=True)
+        .prefetch_related("product_items__product__category")
+        .order_by("display_order", "id")
+    )
+
+    serializer = HomepageSectionSerializer(
+        sections,
+        many=True,
+        context={"request": request},
+    )
+
+    return Response(
+        {
+            "count": len(serializer.data),
+            "results": serializer.data,
+        }
+    )

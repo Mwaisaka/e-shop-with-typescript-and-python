@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Product
+from .models import Product, HomepageSection, HomepageSectionProduct
 from categories.models import Category
 
 
@@ -98,3 +98,48 @@ class ProductSerializer(serializers.ModelSerializer):
         if obj.image:
             return obj.image.build_url(quality="auto", fetch_format="auto")
         return None
+
+
+class HomepageSectionProductSerializer(serializers.ModelSerializer):
+    product = ProductSerializer(read_only=True)
+
+    class Meta:
+        model = HomepageSectionProduct
+
+        fields = [
+            "id",
+            "position",
+            "product",
+        ]
+
+
+class HomepageSectionSerializer(serializers.ModelSerializer):
+
+    products = serializers.SerializerMethodField()
+
+    class Meta:
+        model = HomepageSection
+
+        fields = [
+            "id",
+            "section_type",
+            "title",
+            "subtitle",
+            "is_active",
+            "display_order",
+            "max_products",
+            "products",
+        ]
+
+    def get_products(self, obj):
+
+        # Retrieve products in admin-defined order
+        section_products = obj.product_items.all()[: obj.max_products]
+
+        products = [item.product for item in section_products]
+
+        return ProductSerializer(
+            products,
+            many=True,
+            context=self.context,
+        ).data
